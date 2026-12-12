@@ -70,16 +70,17 @@ export function RiskBoardPage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-heading">Risk Board</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Risk Board</h1>
+        <p className="text-sm text-muted-foreground">
           Review batch risk assessments and recommended actions
         </p>
       </div>
 
-      <div className="flex items-center space-x-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
+          size="sm"
           variant={selectedLevel === "all" ? "default" : "outline"}
           onClick={() => setSelectedLevel("all")}
         >
@@ -88,12 +89,13 @@ export function RiskBoardPage() {
         {RISK_LEVELS.map(({ level }) => (
           <Button
             key={level}
+            size="sm"
             variant={selectedLevel === level ? "default" : "outline"}
             onClick={() => setSelectedLevel(level)}
+            className="gap-1.5"
           >
-            <Badge variant={getScoreColor(level) as any}>{level}</Badge>
-            {" "}
-            {assessments.filter(a => a.level === level).length}
+            <Badge variant={getScoreColor(level) as any}>{level.replace("_", " ")}</Badge>
+            <span>{assessments.filter(a => a.level === level).length}</span>
           </Button>
         ))}
       </div>
@@ -107,6 +109,7 @@ export function RiskBoardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -171,6 +174,7 @@ export function RiskBoardPage() {
                 )}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,26 +69,26 @@ export function InventoryPage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-heading">Inventory</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Inventory</h1>
+        <p className="text-sm text-muted-foreground">
           View and manage your active batches
         </p>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2">
-          <Input
-            placeholder="Search by batch code or product..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="max-w-sm"
-          />
-        </div>
-        <Button>
-          <Calendar className="mr-2 h-4 w-4" />
-          Import CSV
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <Input
+          placeholder="Search by batch code or product..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full sm:max-w-sm"
+        />
+        <Button asChild className="w-full sm:w-auto">
+          <Link to="/imports">
+            <Calendar className="mr-2 h-4 w-4" />
+            Import CSV
+          </Link>
         </Button>
       </div>
 
@@ -99,6 +100,7 @@ export function InventoryPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -142,6 +144,7 @@ export function InventoryPage() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -12,12 +12,12 @@ import {
 
 const navigation = [
   { name: "Overview", to: "/overview", icon: LayoutDashboard },
-  { name: "Inventory", to: "/inventory", icon: Package },
   { name: "Risk Board", to: "/risk-board", icon: AlertTriangle },
+  { name: "Approvals", to: "/approval", icon: CheckCircle },
+  { name: "Inventory", to: "/inventory", icon: Package },
   { name: "Imports", to: "/imports", icon: Upload },
-  { name: "Approval", to: "/approval", icon: CheckCircle },
-  { name: "History", to: "/history", icon: History },
   { name: "Reports", to: "/reports", icon: BarChart3 },
+  { name: "History", to: "/history", icon: History },
   { name: "Settings", to: "/settings", icon: Settings },
 ];
 
@@ -25,8 +25,8 @@ export function Sidebar() {
   const location = useLocation();
 
   return (
-    <nav className="hidden lg:block w-14 bg-background border-r flex-col h-full">
-      <nav className="flex-1 overflow-y-auto py-4 px-2">
+    <aside className="hidden lg:flex w-60 flex-col border-r bg-background">
+      <nav className="flex-1 overflow-y-auto py-4 px-3">
         <ul className="space-y-1">
           {navigation.map(({ name, to, icon: Icon }) => {
             const isActive = location.pathname === to;
@@ -34,18 +34,20 @@ export function Sidebar() {
               <li key={name}>
                 <Link
                   to={to}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-muted/50 ${
-                    isActive ? "bg-muted" : ""
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
-                  title={name}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{name}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
       </nav>
-    </nav>
+    </aside>
   );
 }

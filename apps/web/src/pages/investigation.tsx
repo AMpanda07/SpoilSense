@@ -122,7 +122,7 @@ export function InvestigationPage() {
     : null;
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
       <div>
         <Button variant="ghost" onClick={() => navigate(-1)} className="mb-2">
           ← Back

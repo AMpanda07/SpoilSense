@@ -53,9 +53,9 @@ function App() {
       <BrowserRouter>
         <div className="flex min-h-screen flex-col">
           <Header />
-          <div className="flex flex-1 items-start lg:grid lg:grid-cols-[250px_1fr] lg:min-h-screen">
-            <Sidebar />
-            <main className="flex-1">
+          <div className="flex flex-1">
+            {isAuthenticated && <Sidebar />}
+            <main className="flex-1 min-w-0">
               <Routes>
                 <Route path="/login" element={<LoginPage onLogin={() => setIsAuthenticated(true)} />} />
                 <Route
