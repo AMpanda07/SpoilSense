@@ -1,210 +1,244 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AlertCircle, Upload, FileText, CheckCircle, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, CheckCircle, XCircle, Calendar, Folder, Music } from "lucide-react";
 import { apiClient } from "@/lib/api";
-import { useToast } from "@/hooks/use-toast";
+import { formatDate } from "@/lib/utils";
+import { LoadingSpinner } from "@/components/loading-spinner";
+import { useNavigate } from "react-router-dom";
 
 interface ImportResult {
-  importId: string;
-  totalRows: number;
-  acceptedRows: number;
-  rejectedRows: number;
-  errors: Array<{ rowIndex: number; field: string; message: string; rawValue?: unknown }>;
+  success: boolean;
+  imported: number;
+  failed: number;
+  errors: string[];
+  message: string;
+}
+
+interface SalesImport {
+  productId: string;
+  date: string;
+  quantity: number;
+  revenue: number;
+}
+
+interface StorageImport {
+  locationId: string;
+  temperatureC: number;
+  humidityPct: number;
+  recordedAt: string;
+  qualityStatus: "GOOD" | "EXCURSION";
 }
 
 export function ImportsPage() {
-  const [loading, setLoading] = useState<string | null>(null);
-  const [result, setResult] = useState<ImportResult | null>(null);
-  const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [importResult, setImportResult] = useState<ImportResult | null>(null);
+  const [importType, setImportType] = useState<"sales" | "storage">("sales");
+  const [fileData, setFileData] = useState<string>(""); // Base64 encoded
+  const [fileName, setFileName] = useState<string>("");
+  const [formData, setFormData] = useState<{
+    storeId: string;
+    productIds?: string[];
+    locationIds?: string[];
+  }>({ storeId: "default-store" });
+  const navigate = useNavigate();
 
-  const handleUpload = async (e: React.FormEvent<HTMLInputElement>, type: "inventory" | "sales" | "storage") => {
-    e.preventDefault();
-    const input = e.target as HTMLInputElement;
-    const file = input.files?.[0];
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const res = await apiClient.get<{ runs: any[] }>(`/runs?storeId=default-store`);
+        console.log("Fetched runs:", res.runs);
+      } catch (error) {
+        console.error("Failed to fetch runs:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
     
-    if (!file) {
-      toast({ title: "No file selected", description: "Please select a CSV file to upload" });
-      return;
-    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      setFileData(result);
+      setFileName(file.name);
+    };
+    reader.readAsDataURL(file);
+  };
 
-    const storeId = "default-store"; // In real app, get from auth context
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("storeId", storeId);
-
-    setLoading(type);
-
+  const handleImport = async () => {
     try {
-      const endpoint = `/imports/${type === "inventory" ? "inventory" : type === "sales" ? "sales" : "storage-readings"}`;
-      const res = await apiClient.post<ImportResult>(endpoint, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      setResult(res.data);
-      toast({
-        title: "Import completed",
-        description: `Processed ${res.data.acceptedRows} rows${res.data.rejectedRows > 0 ? `, ${res.data.rejectedRows} rejected` : ""}`,
-      });
-    } catch (error: any) {
-      toast({
-        title: "Import failed",
-        description: error.response?.data?.message || "Failed to process CSV",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(null);
+      if (importType === "sales") {
+        const salesData: SalesImport[] = JSON.parse(fileData);
+        const res = await apiClient.post<ImportResult>("/imports/sales", {
+          storeId: formData.storeId,
+          productIds: formData.productIds,
+          salesData,
+        });
+        setImportResult(res);
+        if (res.success) {
+          navigate("/");
+        }
+      } else {
+        const storageData: StorageImport[] = JSON.parse(fileData);
+        const res = await apiClient.post<ImportResult>("/imports/storage", {
+          storeId: formData.storeId,
+          locationIds: formData.locationIds,
+          storageData,
+        });
+        setImportResult(res);
+        if (res.success) {
+          navigate("/");
+        }
+      }
+    } catch (error) {
+      console.error("Import failed:", error);
+      setImportResult({ success: false, imported: 0, failed: 0, errors: [], message: "Import failed" });
     }
   };
 
+  if (loading) return <LoadingSpinner />;
+
   return (
     <div className="container mx-auto py-6 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-heading">Data Imports</h1>
-        <p className="text-muted-foreground">
-          Upload CSV files to import inventory, sales, or storage data
+      <div className="max-w-2xl">
+        <h1 className="text-3xl font-bold tracking-heading">
+          {importType === "sales" ? "Sales Import" : "Storage Import"}
+        </h1>
+        <p className="text-muted-foreground mb-4">
+          Upload a CSV or JSON file to import data
         </p>
-      </div>
 
-      <div className="grid gap-6 max-w-3xl">
-        <Card>
-          <CardHeader>
-            <CardTitle>Inventory CSV</CardTitle>
-            <CardDescription>
-              Import batch inventory data. Required columns: sku, product_name, unit, batch_code, received_at, quantity_received, quantity_available
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={(e) => handleUpload(e, "inventory")}>
-              <div className="grid w-full items-center gap-4">
-                <Label htmlFor="inventory-file" className="cursor-pointer">
-                  <div className="flex items-center space-x-2 border-2 border-dashed rounded-lg p-6 hover:bg-muted/50">
-                    <Upload className="h-6 w-6 text-muted-foreground" />
-                    <div>
-                      <span className="font-medium">Click to upload inventory CSV</span>
-                      <p className="text-sm text-muted-foreground">Excel or CSV format</p>
-                    </div>
-                  </div>
-                  <Input
-                    id="inventory-file"
-                    type="file"
-                    accept=".csv,text/csv"
-                    onChange={(e) => handleUpload(e, "inventory")}
-                    className="hidden"
-                    disabled={loading === "inventory"}
-                  />
-                </Label>
+        {/* Import Type Toggles */}
+        <div className="grid grid-cols-2 gap-2 mb-6">
+          <button
+            onClick={() => setImportType("sales")}
+            className={importType === "sales" 
+              ? "bg-primary text-white" 
+              : "bg-background hover:bg-outline"}
+          >
+            Sales Data
+          </button>
+          <button
+            onClick={() => setImportType("storage")}
+            className={importType === "storage" 
+              ? "bg-primary text-white" 
+              : "bg-background hover:bg-outline"}
+          >
+            Storage Readings
+          </button>
+        </div>
+
+        {/* File Upload Section */}
+        <div className="border rounded p-4 mb-6 bg-background">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm text-muted-foreground">
+              {importType === "sales" ? "Select sales CSV/JSON file" : "Select storage CSV/JSON file"}
+            </span>
+            <Input
+              type="file"
+              accept=".csv,.json"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => document.querySelector('input[type="file"]')?.click()}
+            >
+              Browse
+            </Button>
+          </div>
+          
+          {fileName && (
+            <div className="mt-2 text-xs text-muted-foreground">
+              {fileName}
+            </div>
+          )}
+
+          {/* Manual Entry Section */}
+          <div className="mt-4 pt-4 border-t">
+            <h3 className="text-sm font-medium mb-3">Manual Entry</h3>
+
+            {/* Store Selector */}
+            <div className="mb-3">
+              <label className="block text-sm font-medium mb-1">Store</label>
+              <select
+                onChange={(e) => setFormData({ storeId: e.target.value, ...formData })}
+                value={formData.storeId}
+                className="w-full rounded border p-2"
+              >
+                <option value="default-store">Default Store</option>
+                {/* Stores would come from API in production */}
+              </select>
+            </div>
+
+            {/* Product IDs (for sales) */}
+            {importType === "sales" && (
+              <div className="mb-3">
+                <label className="block text-sm font-medium mb-1">Product IDs (comma-separated)</label>
+                <input
+                  type="text"
+                  onChange={(e) => setFormData({ ...formData, productIds: e.target.value.split(",").map(s => s.trim()).filter(s => s) })}
+                  value={formData.productIds?.join(",") || ""}
+                  placeholder="e.g., TOM-001,MLK-001"
+                  className="w-full rounded border p-2"
+                />
               </div>
-            </form>
-          </CardContent>
-        </Card>
+            )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Sales CSV</CardTitle>
-            <CardDescription>
-              Import sales transaction data. Required columns: sku, sold_at, quantity
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={(e) => handleUpload(e, "sales")}>
-              <div className="grid w-full items-center gap-4">
-                <Label htmlFor="sales-file" className="cursor-pointer">
-                  <div className="flex items-center space-x-2 border-2 border-dashed rounded-lg p-6 hover:bg-muted/50">
-                    <FileText className="h-6 w-6 text-muted-foreground" />
-                    <div>
-                      <span className="font-medium">Click to upload sales CSV</span>
-                      <p className="text-sm text-muted-foreground">CSV format with date column</p>
-                    </div>
-                  </div>
-                  <Input
-                    id="sales-file"
-                    type="file"
-                    accept=".csv,text/csv"
-                    onChange={(e) => handleUpload(e, "sales")}
-                    className="hidden"
-                    disabled={loading === "sales"}
-                  />
-                </Label>
+            {/* Location IDs (for storage) */}
+            {importType === "storage" && (
+              <div className="mb-3">
+                <label className="block text-sm font-medium mb-1">Location IDs (comma-separated)</label>
+                <input
+                  type="text"
+                  onChange={(e) => setFormData({ ...formData, locationIds: e.target.value.split(",").map(s => s.trim()).filter(s => s) })}
+                  value={formData.locationIds?.join(",") || ""}
+                  placeholder="e.g., loc-001,loc-002"
+                  className="w-full rounded border p-2"
+                />
               </div>
-            </form>
-          </CardContent>
-        </Card>
+            )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Storage Readings CSV</CardTitle>
-            <CardDescription>
-              Import temperature/humidity sensor data. Required columns: location_id, recorded_at
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={(e) => handleUpload(e, "storage")}>
-              <div className="grid w-full items-center gap-4">
-                <Label htmlFor="storage-file" className="cursor-pointer">
-                  <div className="flex items-center space-x-2 border-2 border-dashed rounded-lg p-6 hover:bg-muted/50">
-                    <AlertCircle className="h-6 w-6 text-muted-foreground" />
-                    <div>
-                      <span className="font-medium">Click to upload storage readings CSV</span>
-                      <p className="text-sm text-muted-foreground">Temperature and humidity data</p>
-                    </div>
-                  </div>
-                  <Input
-                    id="storage-file"
-                    type="file"
-                    accept=".csv,text/csv"
-                    onChange={(e) => handleUpload(e, "storage")}
-                    className="hidden"
-                    disabled={loading === "storage"}
-                  />
-                </Label>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+            <Button
+              onClick={handleImport}
+              className="mt-4 w-full"
+              disabled={!fileName}
+            >
+              {importType === "sales" ? "Import Sales Data" : "Import Storage Readings"}
+            </Button>
+          </div>
+        </div>
 
-        {result && (
+        {/* Import Result */}
+        {importResult && (
           <Card>
             <CardHeader>
-              <CardTitle>Import Results</CardTitle>
-              <CardDescription>
-                Import #{result.importId.slice(-8)} completed at {new Date().toISOString()}
-              </CardDescription>
+              <CardTitle>{importResult.message}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-3 gap-4 mb-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold">{result.totalRows}</div>
-                  <div className="text-sm text-muted-foreground">Total Rows</div>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Imported</span>
+                  <div className="font-medium">{importResult.imported}</div>
                 </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">{result.acceptedRows}</div>
-                  <div className="text-sm text-muted-foreground">Accepted</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-destructive">{result.rejectedRows}</div>
-                  <div className="text-sm text-muted-foreground">Rejected</div>
+                <div>
+                  <span className="text-muted-foreground">Failed</span>
+                  <div className="font-medium">{importResult.failed}</div>
                 </div>
               </div>
-
-              {result.errors.length > 0 && (
-                <>
-                  <h4 className="font-medium mb-2">Error Details</h4>
-                  <div className="max-h-60 overflow-y-auto">
-                    <div className="space-y-1">
-                      {result.errors.slice(0, 10).map((error, i) => (
-                        <div key={i} className="flex items-start space-x-2 p-2 bg-destructive/10 rounded text-sm">
-                          <XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                          <span>
-                            Row {error.rowIndex}: {error.field} - {error.message}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
+              {importResult.errors.length > 0 && (
+                <div className="mt-3 p-3 bg-red-100 rounded text-red-800 text-xs">
+                  <strong>Errors:</strong>{" "}{importResult.errors.join(". ")}
+                </div>
               )}
             </CardContent>
           </Card>

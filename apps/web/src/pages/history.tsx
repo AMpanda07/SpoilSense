@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckCircle, XCircle, Clock, RefreshCw } from "lucide-react";
+import { XCircle, Calendar, Clock, CheckCircle, RefreshCw } from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import { LoadingSpinner } from "@/components/loading-spinner";
@@ -13,33 +12,41 @@ interface AgentRun {
   storeId: string;
   status: string;
   trigger: string;
-  summary?: string;
+  createdBy?: string;
+  startedAt?: string;
+  completedAt?: string;
   errorSummary?: string;
+  summary?: string;
+  currentStepKey?: string;
+  createdAt: string;
+}
+
+interface RunSummary {
+  _id: string;
+  runId: string;
+  storeId: string;
+  status: string;
+  triggeredAt: string;
   startedAt?: string;
   completedAt?: string;
   currentStepKey?: string;
+  errorSummary?: string;
+  summary?: string;
 }
-
-const STATUS_CONFIG: Record<string, { color: "default" | "destructive" | "secondary" | "outline"; icon: React.ElementType }> = {
-  QUEUED: { color: "outline", icon: Clock },
-  RUNNING: { color: "default", icon: RefreshCw },
-  WAITING_APPROVAL: { color: "outline", icon: CheckCircle },
-  COMPLETED: { color: "default", icon: CheckCircle },
-  FAILED: { color: "destructive", icon: XCircle },
-  CANCELLED: { color: "secondary", icon: XCircle },
-};
 
 export function HistoryPage() {
   const [loading, setLoading] = useState(true);
   const [runs, setRuns] = useState<AgentRun[]>([]);
-  const [selectedStoreId] = useState("default-store");
+  const [loadOptions, setLoadOptions] = useState<{
+    reason: string;
+  } | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res = await apiClient.get<{ runs: AgentRun[] }>(`/agent-runs?storeId=${selectedStoreId}&limit=50`);
-        setRuns(res.data.runs || []);
+        const res = await apiClient.get<{ runs: AgentRun[] }>(`/runs?storeId=default-store`);
+        setRuns(res.runs);
       } catch (error) {
         console.error("Failed to fetch runs:", error);
       } finally {
@@ -47,121 +54,91 @@ export function HistoryPage() {
       }
     };
     fetchData();
-  }, [selectedStoreId]);
+  }, []);
 
-  const handleRetry = async (runId: string) => {
+  const handleDelete = async (runId: string) => {
     try {
-      await apiClient.post(`/agent-runs/${runId}/retry`);
-      // Refresh runs
-      const res = await apiClient.get<{ runs: AgentRun[] }>(`/agent-runs?storeId=${selectedStoreId}&limit=50`);
-      setRuns(res.data.runs || []);
+      await apiClient.delete(`/runs/${runId}`);
+      setRuns(prev => prev.filter(r => r._id !== runId));
     } catch (error) {
-      console.error("Failed to retry run:", error);
-    }
-  };
-
-  const handleResume = async (runId: string) => {
-    try {
-      await apiClient.post(`/agent-runs/${runId}/resume`);
-      // Refresh runs
-      const res = await apiClient.get<{ runs: AgentRun[] }>(`/agent-runs?storeId=${selectedStoreId}&limit=50`);
-      setRuns(res.data.runs || []);
-    } catch (error) {
-      console.error("Failed to resume run:", error);
+      console.error("Failed to delete run:", error);
     }
   };
 
   if (loading) return <LoadingSpinner />;
-
   return (
     <div className="container mx-auto py-6 space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-heading">Run History</h1>
         <p className="text-muted-foreground">
-          View and manage past agent runs
+          Review completed and in-progress agent runs
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Agent Runs</CardTitle>
-          <CardDescription>
-            Historical record of all risk assessment and action recommendation runs
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Run ID</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Trigger</TableHead>
-                <TableHead>Started</TableHead>
-                <TableHead>Completed</TableHead>
-                <TableHead>Duration</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {runs.map((run) => {
-                const config = STATUS_CONFIG[run.status] || STATUS_CONFIG["PENDING_APPROVAL"];
-                const Icon = config.icon;
-                const duration = run.startedAt && run.completedAt
-                  ? Math.floor((new Date(run.completedAt).getTime() - new Date(run.startedAt).getTime()) / 1000)
-                  : null;
-
-                return (
-                  <TableRow key={run._id}>
-                    <TableCell>
-                      <code className="text-sm">{run._id.slice(0, 8)}...</code>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={config.color}>
-                        <Icon className="mr-2 h-4 w-4" />
-                        {run.status.replace("_", " ")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{run.trigger}</TableCell>
-                    <TableCell>
-                      {run.startedAt ? formatDate(run.startedAt) : "-"}
-                    </TableCell>
-                    <TableCell>
-                      {run.completedAt ? formatDate(run.completedAt) : "-"}
-                    </TableCell>
-                    <TableCell>
-                      {duration !== null ? `${duration}s` : "—"}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex gap-2">
-                        <Button asChild size="sm">
-                          <a href={`/history/${run._id}`}>View Details</a>
-                        </Button>
-                        {run.status === "FAILED" && (
-                          <Button size="sm" variant="outline" onClick={() => handleRetry(run._id)}>
-                            Retry
-                          </Button>
-                        )}
-                        {run.status === "WAITING_APPROVAL" && (
-                          <Button size="sm" variant="outline" onClick={() => handleResume(run._id)}>
-                            Resume
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-              {runs.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8">
-                    No runs found
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      {runs.length === 0 ? (
+        <Card>
+          <CardContent className="text-center py-12">
+            <XCircle className="h-12 w-12 mx-auto text-red-600 opacity-50 mb-4" />
+            <h3 className="text-lg font-medium mb-2">No Runs Found</h3>
+            <p className="text-muted-foreground">
+              No agent runs have been recorded yet.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {runs.map((run) => (
+            <Card key={run._id} className="space-y-3">
+              <CardHeader>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle>Run {run.runId}</CardTitle>
+                    <CardDescription>
+                      Status: {run.status}
+                    </CardDescription>
+                  </div>
+                  <Badge variant="outline">{run.status.replace("_", " ")}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-muted-foreground">Trigger</span>
+                    <div>{run.trigger || "Manual"}</div>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Started</span>
+                    <div>{run.startedAt ? formatDate(run.startedAt) : "Not started"}</div>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Completed</span>
+                    <div>{run.completedAt ? formatDate(run.completedAt) : "In progress"}</div>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Summary</span>
+                    <div>{run.summary || "No summary"}</div>
+                  </div>
+                </div>
+                {run.errorSummary && (
+                  <div className="mt-2 p-2 bg-red-100 rounded text-red-800 text-sm">
+                    <strong>Error:</strong> {run.errorSummary}
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleDelete(run._id)}
+                >
+                  <XCircle className="mr-2 h-4 w-4" />
+                  Delete
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

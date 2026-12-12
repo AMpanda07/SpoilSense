@@ -54,7 +54,7 @@ export function ApprovalPage() {
       try {
         const storeId = "default-store";
         const res = await apiClient.get<{ proposals: ActionProposal[] }>(`/proposals?storeId=${storeId}&status=PENDING_APPROVAL`);
-        setProposals(res.data.proposals || res.data);
+        setProposals(res.proposals);
       } catch (error) {
         console.error("Failed to fetch proposals:", error);
       } finally {

@@ -32,7 +32,7 @@ export function InventoryPage() {
       try {
         const storeId = "default-store"; // In real app, get from auth context
         const res = await apiClient.get<{ batches: Batch[] }>(`/batches?storeId=${storeId}&status=ACTIVE&limit=1000`);
-        setBatches(res.data.batches || res.data);
+        setBatches(res.batches);
       } catch (error) {
         console.error("Failed to fetch inventory:", error);
       } finally {

@@ -72,10 +72,10 @@ export function InvestigationPage() {
         const storeId = "default-store";
         
         const batchRes = await apiClient.get<Batch>(`/batches/${batchId}`);
-        setBatch(batchRes.data.batch || batchRes.data);
+        setBatch(batchRes.batch || batchRes);
 
         const riskRes = await apiClient.get<{ assessments: RiskAssessment[] }>(`/risk-assessments?storeId=${storeId}&batchId=${batchId}`);
-        const riskData = (riskRes.data.assessments || riskRes.data)[0];
+        const riskData = riskRes.assessments.length > 0 ? riskRes.assessments[0] : null;
         if (riskData) setRisk(riskData);
 
         const proposalRes = await apiClient.get<{ proposals: ActionProposal[] }>(`/proposals?storeId=${storeId}&batchId=${batchId}`);
