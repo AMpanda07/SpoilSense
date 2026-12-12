@@ -107,30 +107,36 @@ export function ImportsPage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
       <div className="max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-heading">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
           {importType === "sales" ? "Sales Import" : "Storage Import"}
         </h1>
-        <p className="text-muted-foreground mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           Upload a CSV or JSON file to import data
         </p>
 
         {/* Import Type Toggles */}
         <div className="grid grid-cols-2 gap-2 mb-6">
           <button
+            type="button"
             onClick={() => setImportType("sales")}
-            className={importType === "sales" 
-              ? "bg-primary text-white" 
-              : "bg-background hover:bg-outline"}
+            className={`rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+              importType === "sales"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card hover:bg-muted"
+            }`}
           >
             Sales Data
           </button>
           <button
+            type="button"
             onClick={() => setImportType("storage")}
-            className={importType === "storage" 
-              ? "bg-primary text-white" 
-              : "bg-background hover:bg-outline"}
+            className={`rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+              importType === "storage"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card hover:bg-muted"
+            }`}
           >
             Storage Readings
           </button>

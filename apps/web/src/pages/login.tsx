@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,40 +11,45 @@ interface LoginPageProps {
 }
 
 export function LoginPage({ onLogin }: LoginPageProps) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("manager@samplegrocery.com");
+  const [password, setPassword] = useState("demo1234");
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const completeLogin = () => {
     setLoading(true);
-    // Simulate login - in real app would call API
     setTimeout(() => {
       setLoading(false);
       onLogin();
-    }, 1000);
+      navigate("/overview", { replace: true });
+    }, 300);
+  };
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    completeLogin();
   };
 
   return (
-    <div className="container mx-auto flex h-screen w-full items-center justify-center">
-      <Card className="mx-auto max-w-sm">
-        <CardHeader>
-          <div className="flex justify-center mb-4">
-            <Package className="h-8 w-8" />
+    <div className="mx-auto flex min-h-[calc(100vh-8rem)] w-full items-center justify-center px-4 py-8">
+      <Card className="w-full max-w-sm">
+        <CardHeader className="text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <Package className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl">Welcome to SPOIL-SENSE</CardTitle>
+          <CardTitle className="text-2xl">SPOIL-SENSE</CardTitle>
           <CardDescription>
-            Enter your credentials to access the dashboard
+            Sign in to manage perishable inventory and approvals
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="name@example.com"
+                placeholder="manager@samplegrocery.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -64,11 +70,25 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
-          <div className="mt-4 text-center text-sm">
-            <a href="#" className="underline-offset-4 hover:underline">
-              Forgot your password?
-            </a>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">Demo Access</span>
+            </div>
           </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={loading}
+            onClick={completeLogin}
+          >
+            Continue as Demo Manager
+          </Button>
         </CardContent>
       </Card>
     </div>

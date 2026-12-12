@@ -101,7 +101,7 @@ export function HistoryPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="text-muted-foreground">Trigger</span>
                     <div>{run.trigger || "Manual"}</div>

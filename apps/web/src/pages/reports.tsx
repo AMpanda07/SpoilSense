@@ -140,7 +140,7 @@ export function ReportsPage() {
               ) : (
                 reports.slice(0, 10).map((report) => (
                   <div key={report._id} className="border rounded-lg p-4">
-                    <div className="flex justify-between items-start mb-3">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-3">
                       <div>
                         <h3 className="font-medium">
                           Report for Run #{report.runId.slice(0, 8)}...
@@ -157,7 +157,7 @@ export function ReportsPage() {
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-3 gap-4 text-sm mb-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm mb-3">
                       <div>
                         <span className="text-muted-foreground">Batches Assessed</span>
                         <div className="font-medium">{report.summary.batchesAssessed}</div>
