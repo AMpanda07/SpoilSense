@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
-import { LoadingSpinner } from "@/components/loading-spinner";
+import { SplashScreen } from "@/components/splash-screen";
 
 // Pages
 import { OverviewPage } from "@/pages/overview";
@@ -15,6 +15,7 @@ import { HistoryPage } from "@/pages/history";
 import { ReportsPage } from "@/pages/reports";
 import { SettingsPage } from "@/pages/settings";
 import { LoginPage } from "@/pages/login";
+import { WelcomePage } from "@/pages/welcome";
 
 // Components
 import { Header } from "@/components/header";
@@ -25,11 +26,14 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return typeof window !== "undefined" && window.sessionStorage.getItem("spoilsense-auth") === "true";
   });
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Warm up demo API health check without bypassing login screen
+    // Warm up API health check on load
     fetch("/api/v1/health", { credentials: "include" }).catch(() => {});
+    // Show the branded splash screen briefly on app load
+    const timer = setTimeout(() => setIsLoading(false), 1200);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleLogin = () => {
@@ -43,7 +47,7 @@ function App() {
   };
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return <SplashScreen />;
   }
 
   return (
@@ -60,46 +64,47 @@ function App() {
             {isAuthenticated && <Sidebar />}
             <main className="flex-1 min-w-0">
               <Routes>
+                <Route path="/welcome" element={<WelcomePage />} />
                 <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
                 <Route
                   path="/"
-                  element={isAuthenticated ? <Navigate to="/overview" /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <Navigate to="/overview" /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/overview"
-                  element={isAuthenticated ? <OverviewPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <OverviewPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/inventory"
-                  element={isAuthenticated ? <InventoryPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <InventoryPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/imports"
-                  element={isAuthenticated ? <ImportsPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <ImportsPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/risk-board"
-                  element={isAuthenticated ? <RiskBoardPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <RiskBoardPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/investigation/:batchId"
-                  element={isAuthenticated ? <InvestigationPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <InvestigationPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/approval"
-                  element={isAuthenticated ? <ApprovalPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <ApprovalPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/history"
-                  element={isAuthenticated ? <HistoryPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <HistoryPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/reports"
-                  element={isAuthenticated ? <ReportsPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <ReportsPage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/settings"
-                  element={isAuthenticated ? <SettingsPage /> : <Navigate to="/login" />}
+                  element={isAuthenticated ? <SettingsPage /> : <Navigate to="/welcome" />}
                 />
               </Routes>
             </main>

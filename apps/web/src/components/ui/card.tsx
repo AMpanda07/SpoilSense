@@ -12,7 +12,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-xl border bg-background shadow-sm",
+      "rounded-xl border bg-card shadow-sm",
       cardVariants.default,
       className
     )}

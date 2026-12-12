@@ -11,12 +11,13 @@ interface LoginPageProps {
 }
 
 export function LoginPage({ onLogin }: LoginPageProps) {
-  const [email, setEmail] = useState("manager@samplegrocery.com");
-  const [password, setPassword] = useState("demo1234");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const completeLogin = () => {
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -25,19 +26,15 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     }, 250);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    completeLogin();
-  };
-
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-8rem)] w-full items-center justify-center px-4 py-8">
-      <Card className="w-full max-w-md shadow-sm">
-        <CardHeader className="space-y-2 text-center pb-4">
-          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
+    <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] w-full items-center justify-center px-4 py-8">
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(40rem_18rem_at_50%_0%,hsl(var(--primary)/0.10),transparent)]" />
+      <Card className="w-full max-w-md animate-in fade-in slide-in-from-bottom-4 shadow-xl shadow-black/5 duration-500">
+        <CardHeader className="space-y-3 pb-4 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-emerald-600 text-primary-foreground shadow-lg shadow-primary/25">
             <Package className="h-7 w-7" />
           </div>
-          <CardTitle className="text-2xl sm:text-3xl font-bold">SPOIL-SENSE</CardTitle>
+          <CardTitle className="text-2xl sm:text-3xl font-bold">Welcome back</CardTitle>
           <CardDescription className="text-base">
             Sign in to manage perishable inventory and approvals
           </CardDescription>
@@ -49,9 +46,10 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               <Input
                 id="email"
                 type="email"
-                placeholder="manager@samplegrocery.com"
+                placeholder="name@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
                 required
               />
             </div>
@@ -63,32 +61,18 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
                 required
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button
+              type="submit"
+              className="w-full bg-gradient-to-r from-primary to-emerald-600 shadow-lg shadow-primary/25 transition-transform hover:scale-[1.01]"
+              disabled={loading}
+            >
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">Demo Access</span>
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={loading}
-            onClick={completeLogin}
-          >
-            Continue as Demo Manager
-          </Button>
         </CardContent>
       </Card>
     </div>
