@@ -6,8 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Save, Bell, Shield, Database, Globe } from "lucide-react";
+import { useTheme } from "@/components/theme-provider";
 
 export function SettingsPage() {
+  const { theme, setTheme } = useTheme();
   const [settings, setSettings] = useState({
     notifications: true,
     alerts: true,
@@ -52,8 +54,11 @@ export function SettingsPage() {
               </div>
               <Switch
                 id="dark-mode"
-                checked={settings.darkMode}
-                onCheckedChange={(checked) => setSettings({ ...settings, darkMode: checked })}
+                checked={theme === "dark"}
+                onCheckedChange={(checked) => {
+                  setTheme(checked ? "dark" : "light");
+                  setSettings({ ...settings, darkMode: checked });
+                }}
               />
             </div>
 
