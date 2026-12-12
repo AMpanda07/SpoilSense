@@ -6,13 +6,19 @@ import mongoose from "mongoose";
 import { config } from "./config";
 import { errorHandler } from "./middleware";
 import routes from "./routes";
+import demoRoutes from "./demo/demoRoutes";
+
+export const isDemoMode = process.env.USE_MONGO !== "true";
 
 let connectionPromise: Promise<typeof mongoose> | null = null;
 
 /**
- * Connect to MongoDB, reusing the existing connection across serverless invocations.
+ * Connect to MongoDB when USE_MONGO=true, reusing the connection across serverless invocations.
  */
-export async function connectDb(): Promise<typeof mongoose> {
+export async function connectDb(): Promise<typeof mongoose | null> {
+  if (isDemoMode) {
+    return null;
+  }
   if (mongoose.connection.readyState === 1) {
     return mongoose;
   }
@@ -36,7 +42,7 @@ export function createApp() {
   app.use(express.json({ limit: "1mb" }));
   app.use(rateLimit({ windowMs: 60_000, limit: 300 }));
 
-  app.use("/api/v1", routes);
+  app.use("/api/v1", isDemoMode ? demoRoutes : routes);
 
   app.use(errorHandler);
 

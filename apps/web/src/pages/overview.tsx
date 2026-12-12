@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, Package, TrendingDown, Calendar, AlertTriangle } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { apiClient } from "@/lib/api";
 import { LoadingSpinner } from "@/components/loading-spinner";
 
@@ -100,7 +100,7 @@ export function OverviewPage() {
           <CardContent>
             <ResponsiveContainer width="100%" height="300">
               <LineChart data={riskSummary}>
-                <XAxis data="level" />
+                <XAxis dataKey="level" />
                 <YAxis />
                 <CartesianGrid strokeDasharray="3 3" />
                 <Tooltip />

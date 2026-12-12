@@ -1,9 +1,13 @@
 import { config } from "./config";
-import { connectDb, createApp } from "./app";
+import { connectDb, createApp, isDemoMode } from "./app";
 
 async function main() {
-  await connectDb();
-  console.log("[API] Connected to MongoDB");
+  if (isDemoMode) {
+    console.log("[API] Running in in-memory demo mode (MongoDB disabled)");
+  } else {
+    await connectDb();
+    console.log("[API] Connected to MongoDB");
+  }
 
   const app = createApp();
 

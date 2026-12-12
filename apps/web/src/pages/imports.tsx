@@ -151,7 +151,7 @@ export function ImportsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => document.querySelector('input[type="file"]')?.click()}
+              onClick={() => (document.querySelector('input[type="file"]') as HTMLInputElement | null)?.click()}
             >
               Browse
             </Button>
@@ -171,7 +171,7 @@ export function ImportsPage() {
             <div className="mb-3">
               <label className="block text-sm font-medium mb-1">Store</label>
               <select
-                onChange={(e) => setFormData({ storeId: e.target.value, ...formData })}
+                onChange={(e) => setFormData({ ...formData, storeId: e.target.value })}
                 value={formData.storeId}
                 className="w-full rounded border p-2"
               >

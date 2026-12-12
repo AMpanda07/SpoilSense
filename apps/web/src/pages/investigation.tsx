@@ -71,15 +71,15 @@ export function InvestigationPage() {
       try {
         const storeId = "default-store";
         
-        const batchRes = await apiClient.get<Batch>(`/batches/${batchId}`);
-        setBatch(batchRes.batch || batchRes);
+        const batchRes = await apiClient.get<{ batch?: Batch } | Batch>(`/batches/${batchId}`);
+        setBatch("batch" in batchRes && batchRes.batch ? batchRes.batch : (batchRes as Batch));
 
         const riskRes = await apiClient.get<{ assessments: RiskAssessment[] }>(`/risk-assessments?storeId=${storeId}&batchId=${batchId}`);
         const riskData = riskRes.assessments.length > 0 ? riskRes.assessments[0] : null;
         if (riskData) setRisk(riskData);
 
         const proposalRes = await apiClient.get<{ proposals: ActionProposal[] }>(`/proposals?storeId=${storeId}&batchId=${batchId}`);
-        const proposalData = (proposalRes.data.proposals || proposalRes.data)[0];
+        const proposalData = proposalRes.proposals?.[0];
         if (proposalData) setProposal(proposalData);
       } catch (error) {
         console.error("Failed to fetch investigation data:", error);
@@ -94,7 +94,7 @@ export function InvestigationPage() {
     if (!proposal) return;
     setLoadingProposal(true);
     try {
-      await apiClient.post(`/proposals/${proposal._id}/approve`);
+      await apiClient.post(`/proposals/${proposal._id}/approve`, { decision: "APPROVE" });
     } catch (error) {
       console.error("Failed to approve:", error);
     } finally {

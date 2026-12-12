@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { XCircle, Calendar, Clock, CheckCircle, RefreshCw } from "lucide-react";
@@ -92,7 +92,7 @@ export function HistoryPage() {
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div>
-                    <CardTitle>Run {run.runId}</CardTitle>
+                    <CardTitle>Run {run._id}</CardTitle>
                     <CardDescription>
                       Status: {run.status}
                     </CardDescription>

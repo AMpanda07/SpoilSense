@@ -66,7 +66,7 @@ export function ApprovalPage() {
 
   const handleApprove = async (proposal: ActionProposal) => {
     try {
-      await apiClient.post(`/proposals/${proposal._id}/approve`);
+      await apiClient.post(`/proposals/${proposal._id}/approve`, { decision: "APPROVE" });
       setProposals(prev => prev.filter(p => p._id !== proposal._id));
     } catch (error) {
       console.error("Failed to approve:", error);

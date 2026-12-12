@@ -62,7 +62,7 @@ export function InventoryPage() {
       COMPLETED: { variant: "secondary", color: "blue" },
       EXPIRED: { variant: "destructive", color: "red" },
     };
-    return statuses[status] || { variant: "outline", color: "blue" };
+    return variants[status] || { variant: "outline", color: "blue" };
   };
 
   if (loading) return <LoadingSpinner />;

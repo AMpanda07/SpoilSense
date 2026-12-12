@@ -49,13 +49,13 @@ export function ReportsPage() {
       try {
         // Fetch agent runs to get report data
         const runsRes = await apiClient.get<{ runs: { _id: string }[] }>("/agent-runs?storeId=default-store&limit=10");
-        const reportRequests = runsRes.data.runs || [];
+        const reportRequests = runsRes.runs || [];
         
         const reportsData: Report[] = [];
         for (const run of reportRequests.slice(0, 5)) {
           try {
-            const r = await apiClient.get<Report>(`/reports/${run._id}`);
-            reportsData.push(r.data.report || r.data);
+            const r = await apiClient.get<{ report?: Report } | Report>(`/reports/${run._id}`);
+            reportsData.push("report" in r && r.report ? r.report : (r as Report));
           } catch (e) {
             // Report may not exist yet
           }
