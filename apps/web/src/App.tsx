@@ -6,6 +6,7 @@ import { SplashScreen } from "@/components/splash-screen";
 
 // Pages
 import { OverviewPage } from "@/pages/overview";
+import { HomePage } from "@/pages/home";
 import { InventoryPage } from "@/pages/inventory";
 import { ImportsPage } from "@/pages/imports";
 import { RiskBoardPage } from "@/pages/risk-board";
@@ -31,8 +32,8 @@ function App() {
   useEffect(() => {
     // Warm up API health check on load
     fetch("/api/v1/health", { credentials: "include" }).catch(() => {});
-    // Show the branded splash screen briefly on app load
-    const timer = setTimeout(() => setIsLoading(false), 1200);
+    // Show the branded splash screen for at least 2 seconds on app load
+    const timer = setTimeout(() => setIsLoading(false), 2000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -68,7 +69,11 @@ function App() {
                 <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
                 <Route
                   path="/"
-                  element={isAuthenticated ? <Navigate to="/overview" /> : <Navigate to="/welcome" />}
+                  element={isAuthenticated ? <Navigate to="/home" /> : <Navigate to="/welcome" />}
+                />
+                <Route
+                  path="/home"
+                  element={isAuthenticated ? <HomePage /> : <Navigate to="/welcome" />}
                 />
                 <Route
                   path="/overview"

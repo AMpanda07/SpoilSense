@@ -25,7 +25,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     setTimeout(() => {
       setLoading(false);
       onLogin();
-      navigate("/overview", { replace: true });
+      navigate("/home", { replace: true });
     }, 250);
   };
 

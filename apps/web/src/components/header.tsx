@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu,
   X,
+  Home,
   Package,
   LayoutDashboard,
   BarChart3,
@@ -20,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 
 const navigation = [
+  { name: "Home", to: "/home", icon: Home },
   { name: "Overview", to: "/overview", icon: LayoutDashboard },
   { name: "Risk Board", to: "/risk-board", icon: AlertTriangle },
   { name: "Approvals", to: "/approval", icon: CheckCircle },
@@ -61,7 +63,7 @@ export function Header({ isAuthenticated = true, onLogout }: HeaderProps) {
             <Menu className="h-5 w-5" />
           </Button>
         )}
-        <Link to={isAuthenticated ? "/overview" : "/welcome"} className="flex items-center gap-2">
+        <Link to={isAuthenticated ? "/home" : "/welcome"} className="flex items-center gap-2">
           <Package className="h-6 w-6 sm:h-5 sm:w-5 text-primary" />
           <span className="text-lg sm:text-base font-bold tracking-tight">SPOIL-SENSE</span>
         </Link>
@@ -102,7 +104,7 @@ export function Header({ isAuthenticated = true, onLogout }: HeaderProps) {
             <div>
               <div className="flex items-center justify-between pb-3 border-b">
                 <Link
-                  to="/overview"
+                  to="/home"
                   className="flex items-center gap-2"
                   onClick={() => setMenuOpen(false)}
                 >

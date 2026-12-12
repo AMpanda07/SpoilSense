@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import {
+  Home,
   LayoutDashboard,
   Package,
   BarChart3,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 
 const navigation = [
+  { name: "Home", to: "/home", icon: Home },
   { name: "Overview", to: "/overview", icon: LayoutDashboard },
   { name: "Risk Board", to: "/risk-board", icon: AlertTriangle },
   { name: "Approvals", to: "/approval", icon: CheckCircle },
