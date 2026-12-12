@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "aceternity-ui": {
+      "type": "remote",
+      "url": "https://ui.aceternity.com/registry.json",
+      "enabled": true
+    },
+    "smoothui": {
+      "type": "remote",
+      "url": "https://www.smoothui.dev/r/registry.json",
+      "enabled": true
+    },
+    "componentry": {
+      "type": "remote",
+      "url": "https://componentry.dev/r/registry.json",
+      "enabled": true
+    },
+    "motion-primitives": {
+      "type": "remote",
+      "url": "https://motion-primitives.com",
+      "enabled": true
+    },
+    "skiper-ui": {
+      "type": "remote",
+      "url": "https://skiper-ui.com",
+      "enabled": true
+    }
+  }
+}

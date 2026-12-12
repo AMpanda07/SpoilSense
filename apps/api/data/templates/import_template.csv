@@ -1,0 +1,2 @@
+sku,product_name,category,unit,batch_code,received_at,expiry_date,best_before_date,quantity_received,quantity_available
+PET-001,Product Name,fruits-vegetables,kg,BATCH-001,2026-01-01,2026-12-31,2026-12-31,100,80

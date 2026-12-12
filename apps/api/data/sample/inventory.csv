@@ -1,0 +1,7 @@
+sku,product_name,category,unit,batch_code,received_at,expiry_date,best_before_date,quantity_received,quantity_available
+TOM-001,Ripe Tomatoes,fruits-vegetables,kg,TOM-2026-001,2026-06-08,2026-06-14,2026-06-14,10,8.5
+MLK-001,Organic Milk,dairy,L,MLK-2026-001,2026-06-10,2026-06-12,2026-06-12,5,2.0
+BRD-001,Whole Wheat Bread,bakery,loaf,BRD-2026-001,2026-06-05,,2026-06-09,12,4
+APL-001,Red Apples,fruits-vegetables,kg,APL-2026-001,2026-06-10,2026-06-30,2026-06-30,15,10
+CHK-001,Chicken Breast,meat-seafood,kg,CHK-2026-001,2026-06-11,2026-06-16,2026-06-16,8,6
+INVALID-ROW,Missing Data,,kg,TEST-001,invalid-date,2026-01-01,invalid-date,-5,-10
