@@ -4,6 +4,8 @@ node_modules/
 # Production build output
 apps/api/dist/
 apps/web/dist/
+packages/contracts/dist/
+*.tsbuildinfo
 
 # Environment files
 .env
@@ -31,6 +33,9 @@ pnpm-debug.log*
 # Temporary
 tmp/
 temp/
+
+# Local tooling
+opencode.json
 
 # Database
 *.sqlite
