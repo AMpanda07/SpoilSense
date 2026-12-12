@@ -15,6 +15,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme-provider";
@@ -97,8 +98,9 @@ export function Header({ isAuthenticated = true, onLogout }: HeaderProps) {
         )}
       </div>
 
-      {isAuthenticated && menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+      {isAuthenticated && menuOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-50 lg:hidden">
           <div
             className="fixed inset-0 bg-black/40"
             onClick={() => setMenuOpen(false)}
@@ -159,7 +161,8 @@ export function Header({ isAuthenticated = true, onLogout }: HeaderProps) {
               </div>
             )}
           </nav>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );

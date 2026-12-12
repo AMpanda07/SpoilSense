@@ -69,7 +69,7 @@ export function HistoryPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-heading">Run History</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Run History</h1>
         <p className="text-muted-foreground">
           Review completed and in-progress agent runs
         </p>

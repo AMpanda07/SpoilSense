@@ -127,7 +127,7 @@ export function InvestigationPage() {
         <Button variant="ghost" onClick={() => navigate(-1)} className="mb-2">
           ← Back
         </Button>
-        <h1 className="text-3xl font-bold tracking-heading">
+        <h1 className="text-3xl font-bold tracking-tight">
           Investigation: {batch.batchCode}
         </h1>
         <p className="text-muted-foreground">

@@ -16,12 +16,12 @@ export type Toast = {
 };
 
 const toastVariants = cva(
-  "group pointer-exclusive absolute flex items-center justify-space-between gap-2 rounded-md border p-3 pr-6 shadow-lg transition-all data-[state=open]:animate-in data-[state=closed]:slide-out-to-top-4 data-[state=retracted]:slide-out-to-top-4 data-[state=hidden]:animate-out",
+  "group pointer-events-auto relative flex w-full items-center justify-between gap-2 rounded-md border p-3 pr-6 shadow-lg transition-all",
   {
     variants: {
       variant: {
-        default: "bg-background border shadow-foreground",
-        destructive: "destructive bg-destructive text-destructive-foreground border-destructive shadow-destructive",
+        default: "bg-background",
+        destructive: "bg-destructive text-destructive-foreground border-destructive",
       },
     },
     defaultVariants: {
@@ -68,7 +68,7 @@ export function ToastView({ variant }: ToastViewProps) {
   const { toasts, removeToast } = React.useContext(ToastContext);
 
   return (
-    <div className="fixed top-0 z-50 flex w-full max-w-sm flex-col gap-4 p-4">
+    <div className="fixed bottom-0 right-0 z-50 flex w-full max-w-sm flex-col gap-4 p-4 sm:bottom-4 sm:right-4 sm:p-0">
       {toasts.map(({ id, title, description, action, variant: toastVariant }) => (
         <div
           key={id}
@@ -87,7 +87,7 @@ export function ToastView({ variant }: ToastViewProps) {
           </div>
           {action && (
             <button
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent text-sm font-medium transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disable-pointer-events:none [&>svg]:pointer-events-none [&>svg]:size-4 [&>svg]:opacity-50"
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent text-sm font-medium transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none [&>svg]:pointer-events-none [&>svg]:size-4 [&>svg]:opacity-50"
               onClick={() => action.onAction()}
             >
               {action.label}
