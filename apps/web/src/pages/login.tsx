@@ -22,7 +22,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       setLoading(false);
       onLogin();
       navigate("/overview", { replace: true });
-    }, 300);
+    }, 250);
   };
 
   const handleLogin = (e: React.FormEvent) => {
@@ -32,20 +32,20 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] w-full items-center justify-center px-4 py-8">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Package className="h-6 w-6" />
+      <Card className="w-full max-w-md shadow-sm">
+        <CardHeader className="space-y-2 text-center pb-4">
+          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <Package className="h-7 w-7" />
           </div>
-          <CardTitle className="text-2xl">SPOIL-SENSE</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-2xl sm:text-3xl font-bold">SPOIL-SENSE</CardTitle>
+          <CardDescription className="text-base">
             Sign in to manage perishable inventory and approvals
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-base sm:text-sm">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -56,7 +56,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-base sm:text-sm">Password</Label>
               <Input
                 id="password"
                 type="password"

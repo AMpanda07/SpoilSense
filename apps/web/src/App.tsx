@@ -22,22 +22,25 @@ import { Footer } from "@/components/footer";
 import { Sidebar } from "@/components/sidebar";
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return typeof window !== "undefined" && window.sessionStorage.getItem("spoilsense-auth") === "true";
+  });
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    // Check auth status
-    const checkAuth = async () => {
-      try {
-        const response = await fetch("/api/v1/health", { credentials: "include" });
-        setIsAuthenticated(response.ok);
-      } catch {
-        setIsAuthenticated(false);
-      }
-      setIsLoading(false);
-    };
-    checkAuth();
+    // Warm up demo API health check without bypassing login screen
+    fetch("/api/v1/health", { credentials: "include" }).catch(() => {});
   }, []);
+
+  const handleLogin = () => {
+    window.sessionStorage.setItem("spoilsense-auth", "true");
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    window.sessionStorage.removeItem("spoilsense-auth");
+    setIsAuthenticated(false);
+  };
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -52,12 +55,12 @@ function App() {
     >
       <BrowserRouter>
         <div className="flex min-h-screen flex-col">
-          <Header />
+          <Header isAuthenticated={isAuthenticated} onLogout={handleLogout} />
           <div className="flex flex-1">
             {isAuthenticated && <Sidebar />}
             <main className="flex-1 min-w-0">
               <Routes>
-                <Route path="/login" element={<LoginPage onLogin={() => setIsAuthenticated(true)} />} />
+                <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
                 <Route
                   path="/"
                   element={isAuthenticated ? <Navigate to="/overview" /> : <Navigate to="/login" />}
