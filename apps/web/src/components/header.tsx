@@ -17,7 +17,6 @@ import {
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/theme-provider";
 
 const navigation = [
@@ -62,22 +61,13 @@ export function Header({ isAuthenticated = true, onLogout }: HeaderProps) {
             <Menu className="h-5 w-5" />
           </Button>
         )}
-        <Link to={isAuthenticated ? "/overview" : "/welcome"} className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-emerald-600 text-primary-foreground shadow-sm">
-            <Package className="h-4 w-4" />
-          </div>
+        <Link to={isAuthenticated ? "/overview" : "/welcome"} className="flex items-center gap-2">
+          <Package className="h-6 w-6 sm:h-5 sm:w-5 text-primary" />
           <span className="text-lg sm:text-base font-bold tracking-tight">SPOIL-SENSE</span>
         </Link>
       </div>
 
       <div className="flex items-center gap-2">
-        <Badge variant="outline" className="hidden sm:inline-flex items-center gap-1.5 font-normal text-xs">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-          </span>
-          Live
-        </Badge>
         <Button
           variant="ghost"
           size="icon"
@@ -113,12 +103,10 @@ export function Header({ isAuthenticated = true, onLogout }: HeaderProps) {
               <div className="flex items-center justify-between pb-3 border-b">
                 <Link
                   to="/overview"
-                  className="flex items-center gap-2.5"
+                  className="flex items-center gap-2"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-emerald-600 text-primary-foreground shadow-sm">
-                    <Package className="h-4 w-4" />
-                  </div>
+                  <Package className="h-6 w-6 text-primary" />
                   <span className="text-lg font-bold">SPOIL-SENSE</span>
                 </Link>
                 <Button

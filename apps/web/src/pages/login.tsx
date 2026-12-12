@@ -5,12 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Package } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface LoginPageProps {
   onLogin: () => void;
 }
 
 export function LoginPage({ onLogin }: LoginPageProps) {
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,19 +31,54 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
   return (
     <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] w-full items-center justify-center px-4 py-8">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(40rem_18rem_at_50%_0%,hsl(var(--primary)/0.10),transparent)]" />
-      <Card className="w-full max-w-md animate-in fade-in slide-in-from-bottom-4 shadow-xl shadow-black/5 duration-500">
+      <Card className="w-full max-w-md shadow-xl shadow-black/5">
         <CardHeader className="space-y-3 pb-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-emerald-600 text-primary-foreground shadow-lg shadow-primary/25">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
             <Package className="h-7 w-7" />
           </div>
-          <CardTitle className="text-2xl sm:text-3xl font-bold">Welcome back</CardTitle>
+          <CardTitle className="text-2xl sm:text-3xl font-bold">
+            {mode === "signin" ? "Welcome back" : "Create your account"}
+          </CardTitle>
           <CardDescription className="text-base">
-            Sign in to manage perishable inventory and approvals
+            {mode === "signin"
+              ? "Sign in to manage perishable inventory and approvals"
+              : "Get started with smarter inventory management"}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+            {(["signin", "signup"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                className={cn(
+                  "rounded-md py-2 text-sm font-medium transition-colors",
+                  mode === m
+                    ? "bg-background shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {m === "signin" ? "Sign In" : "Sign Up"}
+              </button>
+            ))}
+          </div>
+
           <form onSubmit={handleLogin} className="space-y-4">
+            {mode === "signup" && (
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-base sm:text-sm">Full name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email" className="text-base sm:text-sm">Email</Label>
               <Input
@@ -58,19 +96,21 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                placeholder={mode === "signup" ? "Create a password" : "Enter your password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 required
               />
             </div>
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-primary to-emerald-600 shadow-lg shadow-primary/25 transition-transform hover:scale-[1.01]"
+              className="w-full"
               disabled={loading}
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading
+                ? mode === "signin" ? "Signing in..." : "Creating account..."
+                : mode === "signin" ? "Sign In" : "Create Account"}
             </Button>
           </form>
         </CardContent>
